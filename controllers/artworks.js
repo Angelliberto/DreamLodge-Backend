@@ -8,6 +8,7 @@ const {
   enrichSpotifyAlbumDescriptionIfNeeded,
   hasStoredDescriptionToKeep,
   isMusicaCategory,
+  primeAlbumDescriptionMemoryCache,
 } = require("../services/ai/content/albumDescriptionEnricher");
 const { translateDescriptionToSpanishIfNeeded, MAX_DESCRIPTION_TRANSLATE_CHARS } = require(
   "../services/ai/content/descriptionSpanishTranslator"
@@ -111,18 +112,8 @@ const getArtworkById = async (req, res) => {
     }
 
     const payload = typeof artwork.toObject === "function" ? artwork.toObject() : { ...artwork };
-    try {
-      const enriched = await enrichSpotifyAlbumDescriptionIfNeeded(payload);
-      if (enriched?.description && enriched.description !== payload.description) {
-        payload.description = enriched.description;
-        ArtworkModel.updateOne(
-          { _id: artwork._id },
-          { $set: { description: enriched.description } }
-        ).catch(() => undefined);
-      }
-    } catch (enrichErr) {
-      console.warn("[artworks/:id] enriquecer descripción álbum:", enrichErr?.message || enrichErr);
-    }
+    // La descripción enriquecida solo se genera vía POST /spotify/album-enrich (persistida en BD);
+    // no volver a llamar a Gemini aquí en cada GET (evita coste y textos repetidos al reabrir la ficha).
 
     return res.status(200).json({
       data: payload,
@@ -825,6 +816,7 @@ const postEnrichSpotifyAlbumDescription = async (req, res) => {
         const row = await ArtworkModel.findOne({ id: logicalId }).lean();
         if (row?.description && hasStoredDescriptionToKeep(row.description)) {
           console.log("[artworks/spotify/album-enrich] descripción ya en BD id=%s", logicalId);
+          primeAlbumDescriptionMemoryCache(artwork, row.description);
           return res.status(200).json({ data: { description: row.description } });
         }
       } catch (readErr) {

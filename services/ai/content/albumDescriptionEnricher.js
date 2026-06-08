@@ -95,7 +95,7 @@ function buildAlbumEnrichPrompt(artwork) {
   const genres = genresLine(artwork);
   const tracks = parseTrackHint(artwork);
 
-  return `Eres un editor musical. Tu tarea es identificar UN único álbum musical usando solo estos datos de catálogo (no uses ningún ID interno de base de datos ni ID de Spotify para decidir de qué disco hablas; solo título, intérprete(s), año y pistas/géneros si encajan con fuentes web):
+  return `Eres un editor musical. Identifica UN único álbum con estos datos de catálogo (no uses IDs internos ni de Spotify; solo título, intérprete(s), año y pistas/géneros al contrastar con fuentes web):
 
 - Título del álbum: "${title}"
 - Intérprete(s): "${creator || "desconocido"}"
@@ -104,10 +104,27 @@ ${genres ? `- Géneros o etiquetas conocidas: ${genres}` : ""}
 ${tracks != null ? `- Número aproximado de pistas (metadato): ${tracks}` : ""}
 
 Instrucciones:
-1) Usa búsqueda en internet cuando sea necesario para confirmar que las fuentes se refieren al mismo álbum (mismo título e intérprete principal). Si no puedes confirmarlo, dilo con honestidad en 1 frase y no inventes datos.
-2) Escribe UNA sola descripción breve en español (máximo 60 palabras, texto corrido). Tono informativo: estilo, contexto de lanzamiento o recepción general si aparece en fuentes fiables.
-3) No listes canciones ni incluyas URLs ni lista de fuentes.
-4) No menciones IDs, Wikipedia ni que eres un modelo de IA.`;
+1) Usa búsqueda en internet solo si hace falta para confirmar que hablas del mismo disco (mismo título e intérprete principal). Si no puedes confirmarlo, dilo en una frase sin inventar datos.
+2) Escribe UNA sola descripción breve en español (máximo 55 palabras, texto corrido). Debe sonar distinta a la de cualquier otro álbum: empieza con un dato concreto de ESTE lanzamiento (sonido, contexto de grabación, colaboraciones, tono, recepción puntual, época del artista en relación con este disco, etc.).
+3) PROHIBIDO usar plantillas o frases hechas genéricas, entre ellas: "consolidó su carrera", "consolidó su éxito", "consolidó la carrera", "carrera musical", "un trabajo que demuestra", "sin lugar a dudas", "obra maestra" vacío sin matiz. No repitas la misma estructura de frase que usarías para otro disco del mismo artista.
+4) No listes canciones ni pongas URLs ni fuentes.
+5) No menciones Wikipedia, ChatGPT ni que eres un modelo de IA.`;
+}
+
+function blurbHasCareerCliche(text) {
+  const s = String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  if (/cons+olid\w*\s+(el\s+)?(exito|éxito|su\s+carrera|carrera)/.test(s)) return true;
+  if (/\bcarrera\s+musical\b/.test(s)) return true;
+  if (/sin\s+lugar\s+a\s+dudas/.test(s) && s.length < 120) return true;
+  return false;
+}
+
+function buildAlbumEnrichAntiClicheSuffix(artwork) {
+  const title = String(artwork.title || "").trim();
+  return `\n\nIMPORTANTE: tu texto anterior sonaba a plantilla. Reescribe desde cero (otras palabras, otra primera frase) en máximo 50 palabras. Menciona algo específico del álbum "${title}" (música, contexto o recepción concreta). NO uses: consolidar/consolidó, "carrera", "éxito" genérico, ni frases de relleno.`;
 }
 
 async function tryGeminiAlbumBlurb(artwork) {
@@ -117,8 +134,9 @@ async function tryGeminiAlbumBlurb(artwork) {
     return "";
   }
 
-  const prompt = buildAlbumEnrichPrompt(artwork);
-  const generationConfig = { temperature: 0.3, maxOutputTokens: 260 };
+  let prompt = buildAlbumEnrichPrompt(artwork);
+  const generationConfigWeb = { temperature: 0.42, maxOutputTokens: 260 };
+  const generationConfigPlain = { temperature: 0.52, maxOutputTokens: 220 };
 
   let text = "";
   try {
@@ -127,21 +145,36 @@ async function tryGeminiAlbumBlurb(artwork) {
       timeoutMs: 42000,
       modelCandidates: ALBUM_BLURB_WITH_WEB_MODELS,
       tools: GOOGLE_SEARCH_GROUNDING_TOOLS,
-      generationConfig,
+      generationConfig: generationConfigWeb,
     });
   } catch (e) {
     console.warn("[albumDescriptionEnricher] fase con búsqueda web:", e?.message || e);
   }
 
   let out = normalizeBlurb(text);
-  if (out.length >= 24) return out;
+  if (out.length >= 24 && blurbHasCareerCliche(out)) {
+    try {
+      text = await agent.generateWithGemini(prompt + buildAlbumEnrichAntiClicheSuffix(artwork), {
+        purpose: "descripción álbum (reintento anti-plantilla)",
+        timeoutMs: 28000,
+        modelCandidates: ALBUM_BLURB_WITH_WEB_MODELS,
+        tools: GOOGLE_SEARCH_GROUNDING_TOOLS,
+        generationConfig: { ...generationConfigWeb, temperature: 0.55 },
+      });
+      out = normalizeBlurb(text);
+    } catch (e) {
+      console.warn("[albumDescriptionEnricher] reintento web:", e?.message || e);
+    }
+  }
+
+  if (out.length >= 24 && !blurbHasCareerCliche(out)) return out;
 
   try {
     text = await agent.generateWithGemini(prompt, {
       purpose: "descripción álbum (sin web)",
       timeoutMs: 22000,
       modelCandidates: ALBUM_BLURB_FALLBACK_MODELS,
-      generationConfig: { temperature: 0.35, maxOutputTokens: 200 },
+      generationConfig: generationConfigPlain,
     });
     out = normalizeBlurb(text);
   } catch (e) {
@@ -149,7 +182,47 @@ async function tryGeminiAlbumBlurb(artwork) {
     return "";
   }
 
+  if (out.length >= 24 && blurbHasCareerCliche(out)) {
+    try {
+      text = await agent.generateWithGemini(prompt + buildAlbumEnrichAntiClicheSuffix(artwork), {
+        purpose: "descripción álbum (reintento sin web)",
+        timeoutMs: 22000,
+        modelCandidates: ALBUM_BLURB_FALLBACK_MODELS,
+        generationConfig: { ...generationConfigPlain, temperature: 0.58 },
+      });
+      out = normalizeBlurb(text);
+    } catch (e) {
+      console.warn("[albumDescriptionEnricher] reintento sin web:", e?.message || e);
+    }
+  }
+
   return out.length >= 24 ? out : "";
+}
+
+/** Evita repetir Gemini en la misma instancia si el POST llega varias veces antes de persistir en Mongo. */
+const albumDescGenCache = new Map();
+const ALBUM_DESC_CACHE_MS = 90 * 24 * 60 * 60 * 1000;
+
+function albumDescCacheKey(artworkPlain) {
+  return String(artworkPlain?.id || "").trim();
+}
+
+function getCachedGeneratedAlbumDescription(artworkPlain) {
+  const k = albumDescCacheKey(artworkPlain);
+  if (!k) return null;
+  const row = albumDescGenCache.get(k);
+  if (!row) return null;
+  if (Date.now() > row.exp) {
+    albumDescGenCache.delete(k);
+    return null;
+  }
+  return row.text;
+}
+
+function setCachedGeneratedAlbumDescription(artworkPlain, text) {
+  const k = albumDescCacheKey(artworkPlain);
+  if (!k || !text) return;
+  albumDescGenCache.set(k, { text: String(text), exp: Date.now() + ALBUM_DESC_CACHE_MS });
 }
 
 /**
@@ -162,8 +235,14 @@ async function enrichSpotifyAlbumDescriptionIfNeeded(artworkPlain) {
   if (!isMusicaCategory(artworkPlain.category)) return null;
   if (hasStoredDescriptionToKeep(artworkPlain.description)) return null;
 
+  const cached = getCachedGeneratedAlbumDescription(artworkPlain);
+  if (cached) return { description: cached };
+
   const gem = await tryGeminiAlbumBlurb(artworkPlain);
-  if (gem) return { description: gem };
+  if (gem) {
+    setCachedGeneratedAlbumDescription(artworkPlain, gem);
+    return { description: gem };
+  }
 
   return null;
 }
@@ -173,4 +252,6 @@ module.exports = {
   isGenericSpotifyAlbumDescription,
   hasStoredDescriptionToKeep,
   isMusicaCategory,
+  /** Para devolver caché en memoria al servir descripción ya persistida sin pasar de nuevo por Gemini. */
+  primeAlbumDescriptionMemoryCache: setCachedGeneratedAlbumDescription,
 };

@@ -221,7 +221,7 @@ const FACET_LITERATURE_EXAMPLES = {
 const FACET_GAME_EXAMPLES = {
   apertura: {
     "muy-baja":
-      "Mario Kart 8 — reglas triviales claras; The Sims 4 (modo casual) — metas lineales obvias; FIFA (partido rápido) — formato cerrado reconocible.",
+      "Kirby and the Forgotten Land — reglas triviales claras; The Sims 4 (modo casual) — metas lineales obvias; Super Mario Odyssey — formato cerrado reconocible.",
     baja:
       "Spiritfarer — tutorial cálido con temas serios contenidos; Stardew Valley — progresión accesible; Abzû — navegación simple y contemplativa.",
     "media-baja":
@@ -235,17 +235,17 @@ const FACET_GAME_EXAMPLES = {
   },
   responsabilidad: {
     "muy-baja":
-      "Goat Simulator — física gag; Garry's Mod — caos sandbox sin objetivo impuesto;",
+      "Goat Simulator — física gag; Minecraft (modo creativo) — caos sandbox sin objetivo impuesto; Untitled Goose Game — travesuras libres sin meta rígida.",
     baja:
-      "Just Cause seríes — física exuberante improvisada; Teardown — demolition sandbox; Riders Republic — freestyle caótico.",
+      "Just Cause series — física exuberante improvisada; Teardown — demolition sandbox; Sable — mundo abierto exploración libre sin presión.",
     "media-baja":
-      "Hades — run con claridad pero variación alta; Rogue Legacy 2 — progres entre runs fluido; Vampire Survivors — reglas triviales ritmo alto.",
+      "Hades — run con claridad pero variación alta; Rogue Legacy 2 — progreso entre runs fluido; Vampire Survivors — reglas triviales ritmo alto.",
     "media-alta":
-      "Monster Hunter Rise — combos aprendibles; Factorio — progres técnico legible; Civilization VI — tecnologías formales secuenciadas.",
+      "Celeste — mecánicas aprendibles progresivas; Factorio — progreso técnico legible; Civilization VI — tecnologías formales secuenciadas.",
     alta:
       "Into the Breach — puzzle táctico estrictísimo; Opus Magnum — optimización alambicada; Infinifactory — cadenas de producción micrométricas.",
     "muy-alta":
-      "Kerbal Space Program — sim física y planificación brutal; Shenzhen I/O — programación assembler de rompecabezas industrial; Dominion (digital táctico muy metódico) — motor de combo numérico si el modelo lo tiene presente.",
+      "Kerbal Space Program — sim física y planificación brutal; Shenzhen I/O — programación assembler de rompecabezas industrial; Dwarf Fortress — sistemas interdependientes metódicos y exigentes.",
   },
   extraversion: {
     "muy-baja":
@@ -253,13 +253,13 @@ const FACET_GAME_EXAMPLES = {
     baja:
       "What Remains of Edith Finch — narrativa cerrada íntima; Kentucky Route Zero — encuentros esporádicos; GRIS — plataforma emocional en silencio.",
     "media-baja":
-      "It Takes Two — co-op no hostil cuando se desea cercanía contenida; Portal 2 (co-op) — puzles pareja sin estrés social; Untitled Goose Game — juguete social comedido.",
+      "Eastshade — NPCs esporádicos sin presión social; Portal 2 (campaña) — diálogo GLaDOS cercano sin estrés social; Untitled Goose Game — juguete social comedido.",
     "media-alta":
-      "Destiny 2 — mix instancia/cooperación abierta; Sea of Thieves — tripulación opcional alta interacción; Deep Rock Galactic — squad compacto comunicativo.",
+      "Mass Effect 2 — compañeros constantes diálogo activo; Dragon Age: Origins — party NPC alta interacción; Persona 5 Royal — vínculos squad narrativo comunicativo.",
     alta:
-      "Overwatch 2 — ritmo equipo competitivo; Rocket League — partidas cortas alta energía social; Fortnite (modos squad) — multitud performativa rápida.",
+      "Marvel's Spider-Man — ciudad viva energía constante; Devil May Cry 5 — ritmo alto acción performativa; Bayonetta — multitud enemigos energía frenética.",
     "muy-alta":
-      "Among Us — debate performativo alto; Fall Guys — party masivo frenético; Jackbox Party Pack — performance grupal cara al grupo.",
+      "The Stanley Parable: Ultra Deluxe — meta performativo alto; Katamari Damacy — caos masivo frenético; Hypnospace Outlaw — performance grupal simulada en internet.",
   },
   amabilidad: {
     "muy-baja":
@@ -271,7 +271,7 @@ const FACET_GAME_EXAMPLES = {
     "media-alta":
       "Unpacking — cuidado memoria objeto; Chicory: A Colorful Tale — arte como apoyo ajeno; A Short Hike — calidez paisaje pequeño.",
     alta:
-      "Animal Crossing: New Horizons — cooperación hogar lentitud; Monument Valley II — vínculos madre-hijo en puzles; Cozy Grove — visitas rutina regenerativa.",
+      "Spiritfarer — cuidado vínculos NPC lentitud; Monument Valley II — vínculos madre-hijo en puzles; Cozy Grove — visitas rutina regenerativa.",
     "muy-alta":
       "TOEM — foto bondad urbana corta; Wandersong — bard cantar resolución pacífica; Kind Words (lo-fi chill beats) — epistolario sólo texto amable.",
   },
@@ -383,7 +383,7 @@ const GAME_RULES = {
   responsabilidad:
     "Responsabilidad: baja=física caótica, sandbox irreverente o progresión flexible; media-baja=roguelike/ runs con reglas claras pero variación; media-alta=patrones duros aprendibles y progresión legible; alta/muy-alta=optimización, puzzles sistémicos o simulación con alta exigencia de método.",
   extraversion:
-    "Extraversión: baja=experiencia solitaria, contemplativa o walking sim; media-baja=co-op opcional sin forzar multitud; media-alta=mix solo/grupo o roles sociales moderados; alta/muy-alta=multijugador competido, party o alta interacción performativa.",
+    "Extraversión: baja=experiencia solitaria, contemplativa o walking sim; media-baja=NPCs o diálogo cercano sin presión social; media-alta=party NPC activo o mundo poblado con roles sociales moderados; alta/muy-alta=ciudad viva, ritmo alto o interacción performativa narrativa (solo un jugador, sin multijugador en línea ni competitivo).",
   amabilidad:
     "Amabilidad: baja=conflicto moral duro o violencia con intención crítica; media-baja=dilemas grises tensos; media-alta=vínculos y cuidado con fricción; alta/muy-alta=cooperación, construcción amable o reparación emocional explícita.",
   neuroticismo:
