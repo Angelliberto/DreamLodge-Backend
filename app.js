@@ -188,7 +188,7 @@ app.use((req, res) => {
 });
 
 // Start server
-const server = app.listen(port, () => {
+const server = app.listen(port, "0.0.0.0", () => {
   console.log("✅ Server listening on PORT " + port);
   dbConnect();
 });

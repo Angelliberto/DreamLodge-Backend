@@ -29,6 +29,7 @@ API REST de **Dream Lodge**, plataforma de descubrimiento cultural personalizado
 - [MongoDB](https://www.mongodb.com/) (local o Atlas)
 - Cuentas y API keys de los servicios externos que vayas a usar (ver variables de entorno)
 
+<<<<<<< HEAD
 ## Instalación
 
 ```bash
@@ -107,6 +108,9 @@ npm run embeddings:backfill
 ```
 
 El servidor escucha en `http://localhost:3000` por defecto.
+=======
+
+>>>>>>> 86a94d02bca02e1ff5841a0641f67a1300e70f46
 
 ### Endpoints de sistema
 
@@ -173,6 +177,7 @@ Authorization: Bearer <token_jwt>
 
 El token se obtiene al registrarse o iniciar sesión en `/api/users/login` o `/api/users/register`.
 
+<<<<<<< HEAD
 ### Documentación interactiva
 
 Con el servidor en marcha, abre:
@@ -192,7 +197,13 @@ Los tests están en `test/` y cubren controladores, servicios de IA y utilidades
 ## Despliegue
 
 El proyecto incluye un endpoint `/health` compatible con plataformas como **Koyeb**. Configura las variables de entorno en el panel de tu proveedor y define `FRONTEND_URL` con la URL de producción del frontend para CORS.
+=======
+>>>>>>> 86a94d02bca02e1ff5841a0641f67a1300e70f46
 
 ## Licencia
 
 Proyecto privado — Dream Lodge.
+<<<<<<< HEAD
+=======
+
+>>>>>>> 86a94d02bca02e1ff5841a0641f67a1300e70f46
